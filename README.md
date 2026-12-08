@@ -124,7 +124,7 @@
 
 Copyright © 2026 Douyin Mediatool Authors。
 
-自动回复评论和播放预测算法的上游 Skill 为 [**TzFilm-Douyin-Tool**](https://github.com/TradingAi666/TzFilm-Douyin-Tool)，原版权人为 **柱子哥Tzfilm**。上游代码保留其[原始 MIT 许可](https://github.com/TradingAi666/TzFilm-Douyin-Tool/blob/main/LICENSE)。
+自动回复评论的上游 Skill 为 [**TzFilm-Douyin-Tool**](https://github.com/TradingAi666/TzFilm-Douyin-Tool)，原版权人为 **柱子哥Tzfilm**。上游代码保留其[原始 MIT 许可](https://github.com/TradingAi666/TzFilm-Douyin-Tool/blob/main/LICENSE)。
 
 <details>
 <summary>查看上游版权声明与 MIT 许可原文</summary>
@@ -161,7 +161,7 @@ SOFTWARE.
 
 **中文补充说明（具有同等法律效力）：**
 
-1. 本软件**仅可用于个人学习、学术研究、非营利公益用途**。
+1. 本软件仅可用于个人学习、学术研究、非营利公益用途，欢迎使用。
 2. **严禁一切未经作者书面授权的商业使用**。商业使用包括但不限于：企业内部业务使用、商业化项目集成、付费产品、付费服务、SaaS 托管、商业咨询、盈利性技术服务、广告变现、任何直接或间接产生收益的场景。
-3. 任何二次修改、衍生、分发版本，必须沿用本协议，禁止商用。
-4. 如需商用，请联系原作者获取商业授权。
+3. 商用行为若因此导致触发违反平台规则或导致其他任意经济损失，与本软件无涉。
+4. 任何二次修改、衍生、分发版本，必须沿用本协议。
