@@ -279,16 +279,29 @@ def main():
     from modules.benchmark.batch import init
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--account",required=True)
-    parser.add_argument("--data-root",required=True,type=Path)
+    parser.add_argument("--account")
+    parser.add_argument("--data-root",type=Path)
     parser.add_argument("--space-id",type=int)
     parser.add_argument("--days",type=int,choices=(0,7,30,90),default=30)
-    parser.add_argument("action", choices=("status configure works trends fans tracking backtest dashboard preview begin-run end-run pause "
+    parser.add_argument("action", choices=("cli-check cli-connect cli-status cli-disconnect status configure works trends fans tracking backtest dashboard preview begin-run end-run pause "
                         "group setup-base private-verified sync-rules flush flush-groups").split())
     a = parser.parse_args()
+    if a.action == "cli-check":
+        from integrations.douyin_cli.adapter import locate, probe
+        print(dump(probe(locate())))
+        return 0
+    if not a.account or a.data_root is None:
+        parser.error("请指定 --account 和 --data-root")
     home = folder(a.data_root, a.account)
     with (home/"operations.lock").open("a") as lock, closing(connect(a.data_root,a.account)) as db:
         fcntl.flock(lock,fcntl.LOCK_EX)
+        if a.action in ("cli-connect", "cli-status", "cli-disconnect"):
+            from integrations.douyin_cli.adapter import manage
+            payload = json.load(sys.stdin) if a.action == "cli-connect" else None
+            with db:
+                result = manage(db, a.action, payload)
+            print(dump(result))
+            return 0
         schema(db)
         if a.action == "works":
             from modules.analytics.works import run

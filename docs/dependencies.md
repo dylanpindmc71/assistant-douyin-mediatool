@@ -6,6 +6,7 @@
 | 浏览器 | 支持本地 Skill 的 Agent、ego-lite、ego-browser CLI 与 Skill。私有页面需要本人登录及相应后台权限 | `ego-browser skill`，按其指南检查独立任务空间 |
 | 作品表格及完整测试 | [openpyxl 版本范围](../requirements.txt) | `python3 -c "import openpyxl; print(openpyxl.__version__)"` |
 | 获准视频抽帧 | 同一套 FFmpeg 中的 ffmpeg 和 ffprobe | `ffmpeg -version` 和 `ffprobe -version` |
+| 可选抖音 CLI | 官方 douyin-open-cli 与配套 Skill。普通任务不需要安装。 | [检查、连接和断开](../integrations/douyin_cli/guide.md) |
 | 可选同步 | lark-cli、lark-base，按需安装 lark-drive 和 lark-shared。npm 版 CLI 另需其要求的 Node.js | [飞书授权](feishu.md) |
 
 ```sh

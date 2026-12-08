@@ -1,9 +1,11 @@
 ---
 name: assistant-douyin-mediatool-clean
-description: 使用本人授权的抖音登录态拆解公开账号或视频，总结白名单群聊，为收到的私信评论拟稿或执行已授权的单条回复，监控自身账号，分析作品、预测播放量、历史回测和生成本地可视化看板。可选同步私有飞书多维表格。不得主动触达、群发或绕过平台限制。
+description: 使用本人授权的抖音登录态拆解公开账号或视频，总结白名单群聊，为收到的私信评论拟稿或执行已授权的单条回复，监控自身账号，分析作品、预测播放量、历史回测和生成本地可视化看板。可选同步私有飞书多维表格，可按用户要求检查、接入或断开抖音 CLI（douyin-open-cli）。不得主动触达、群发或绕过平台限制。
 ---
 
 # 抖音运营助手 · 独立版
+
+用户说“接入抖音 CLI”“检查抖音 CLI”“断开抖音 CLI”或指定用 CLI 查询时，优先读[抖音 CLI 接入流程](integrations/douyin_cli/guide.md)。仅检查安装无需提供账号。普通任务不检测、不登录、不切换数据源。
 
 先读 [README 免责声明](README.md) 和[首次安装](INSTALL.md)。所有命令从本 Skill 根目录执行。下文 TOOL 指 `python3 -B mediatool.py --account "$ACCOUNT" --data-root "$DATA"`。两个值都由本次用户提供，缺失先询问，不推断旧账号或读取其他版本。JSON 经标准输入传入。先 TOOL status，核对账号和 profile，不展示令牌、原文或完整身份数据。仅当用户要求时按[飞书指南](docs/feishu.md)执行同步。
 
