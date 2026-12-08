@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>作品观察室 · 本地数据报告</title>
+<style>
+:root{color-scheme:dark;--ink:#101013;--dim:#a7a7b1;--rule:#303036;--panel:#19191e;--peach:#ff924c;--pink:#ff5399;--violet:#ac83ff;--blue:#549cff;--spectrum:linear-gradient(105deg,var(--peach),var(--pink) 35%,var(--violet) 66%,var(--blue))}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#0e0e11;color:#f9f9fb;font:14px/1.5 "PingFang SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#09090b;border-bottom:1px solid #252529}
+header:before{display:block;content:"";background:var(--spectrum);height:3px}
+header>div,main{width:min(1440px,92%);margin:auto}
+header>div,.row,nav,.filters,.brand,.tilehead{display:flex;align-items:center;gap:12px}
+header>div,.row,.tilehead{justify-content:space-between;flex-wrap:wrap}
+header>div{min-height:68px}nav{gap:30px}.brand{font-size:18px;font-weight:700;letter-spacing:1px}
+.logo{display:flex;align-items:end;gap:3px;transform:skew(-16deg);height:27px}
+.logo i{width:6px;background:linear-gradient(#ffa355,#ff578b);height:65%;border-radius:1px}
+.logo i:nth-child(2){height:100%;background:linear-gradient(#ff6283,#a259ec)}
+.logo i:last-child{height:80%;background:linear-gradient(#b978fc,#428aff)}
+button,select{font:inherit;cursor:pointer;color:inherit;border:1px solid #3c3c46;background:#222228;padding:7px 12px;border-radius:7px;max-width:100%}
+button:hover,select:hover{border-color:#adaebd}nav button{border:0;border-radius:0;padding:22px 0;background:none;color:#aaa9b2;font-size:15px;position:relative}
+nav button[aria-current=true]{color:#fff;font-weight:650}
+nav button[aria-current=true]:after{position:absolute;content:"";height:3px;bottom:0;left:0;right:0;background:var(--spectrum);border-radius:3px}
+header small{color:#cccbd3;font-size:12px}header small:before{content:"";display:inline-block;background:var(--peach);width:7px;height:7px;border-radius:50%;margin-right:8px}
+main{padding:24px 0 40px}h1,h2,p{margin:0}h1{font-size:clamp(25px,2.3vw,33px);letter-spacing:-1px}h2{font-size:16px;font-weight:600}
+p,small,.muted{color:var(--dim);font-size:13px}p{margin-top:4px}
+.grid,.kpis{display:grid;gap:16px;grid-template-columns:repeat(12,minmax(0,1fr));margin-top:16px}
+article,.kpis>div{border-radius:14px;min-width:0;padding:20px;position:relative}
+article{background:var(--panel);border:1px solid #2b2b32;grid-column:span 6}
+article.wide{grid-column:span 12}article.big{grid-column:span 8}article.side{grid-column:span 4}
+.kpis>div{grid-column:span 3;color:#141416;background:#f6f6f8;--accent:#ff792d;overflow:hidden}
+.kpis>div:nth-child(2){--accent:#ff378b}.kpis>div:nth-child(3){--accent:#8c55ef}.kpis>div:nth-child(4){--accent:#327eff}
+.kpis small{color:#56565f;font-weight:550}.kpis small:before{content:"";display:inline-block;margin-right:8px;width:9px;height:9px;border-radius:3px;background:var(--accent)}
+.kpis svg{width:33%;position:absolute;right:5%;bottom:18%;height:38px;color:var(--accent)}
+strong{display:inline-block;position:relative;font:700 clamp(24px,2.5vw,38px)/1.2 "Avenir Next","Helvetica Neue",sans-serif;letter-spacing:-1.3px;margin-top:9px;z-index:1}
+.tilehead{gap:6px}.tip{display:grid;place-items:center;padding:0;width:19px;height:19px;border-radius:50%;font:italic 600 13px Georgia;background:none;color:#9999a6;border-color:#51515e}
+.kpis .tip{color:#626271;border-color:#bfc0c8}
+.detail{font-size:12px;color:#c5c4ce;margin:8px 0 2px;overflow-wrap:anywhere}
+.kpis .detail{color:#525361}.kpis:has(.detail:not([hidden])) svg{display:none}
+.plot{height:280px;margin-top:12px}.empty{display:grid;place-items:center;background:#141419;color:var(--dim);min-height:140px;padding:24px;text-align:center;border-radius:8px;margin-top:14px}
+.table{overflow:auto;max-height:370px;margin-top:14px}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}
+td,th{padding:11px 12px;text-align:right;border-bottom:1px solid var(--rule)}
+th{position:sticky;top:0;background:#24242c;font-weight:500;color:#c7c7cf}
+td:first-child,th:first-child{text-align:left}td:first-child{white-space:normal;min-width:130px;overflow-wrap:anywhere}
+tbody tr:hover{background:#272730}article select{margin-top:12px}
+.filters{flex-wrap:wrap;max-width:100%}#choice{max-width:min(380px,84vw)}.reason{grid-column:span 12;color:#ffb676}footer{padding:20px 0;color:#9999a7;font-size:12px}
+@media(max-width:1050px){.kpis svg{display:none}article.big,article.side{grid-column:span 6}}
+@media(max-width:810px){header>div{padding-top:14px;gap:0}nav{width:100%;order:3;justify-content:space-between;gap:5px}nav button{padding:13px 0 12px;font-size:14px}
+article,article.big,article.side{grid-column:span 12;padding:15px}.kpis>div{grid-column:span 6;padding:14px}.tilehead{gap:2px}.kpis small{font-size:12px}.kpis .tip{width:16px;height:16px}main{padding-top:18px}.plot{height:255px}.grid,.kpis{margin-top:12px;gap:10px}}
+</style>
+<header><div><div class="brand"><span class="logo"><i></i><i></i><i></i></span>作品观察室</div><nav aria-label="报告视图"></nav><small id="mode">本地报告</small></div></header>
+<main><div class="row"><div><h1></h1><p id="note"></p></div><div class="filters"><select id="choice" aria-label="筛选对象" hidden></select><select id="range" aria-label="时间范围"><option value="7">近 7 天</option><option value="30">近 30 天</option><option value="90">近 90 天</option><option value="0">全部时间</option></select></div></div>
+<section class="kpis"></section><section class="grid"></section><footer></footer></main>
+<script>/*ECHARTS*/</script>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>/*BOARD*/</script></html>

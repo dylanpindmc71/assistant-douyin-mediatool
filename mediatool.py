@@ -282,7 +282,8 @@ def main():
     parser.add_argument("--account",required=True)
     parser.add_argument("--data-root",required=True,type=Path)
     parser.add_argument("--space-id",type=int)
-    parser.add_argument("action", choices=("status configure works trends preview begin-run end-run pause "
+    parser.add_argument("--days",type=int,choices=(0,7,30,90),default=30)
+    parser.add_argument("action", choices=("status configure works trends fans tracking backtest dashboard preview begin-run end-run pause "
                         "group setup-base private-verified sync-rules flush flush-groups").split())
     a = parser.parse_args()
     home = folder(a.data_root, a.account)
@@ -294,9 +295,28 @@ def main():
             if not setting(db,"profile"):
                 raise ValueError("请先 configure")
             return run(a.account, setting(db,"profile"), home, a.space_id)
-        if a.action in ("configure","trends"):
-            with closing(open_db(home,"analytics")) as analytics:
-                analytics.execute("CREATE TABLE IF NOT EXISTS video_stats(timestamp DATETIME, ctr REAL, plays INTEGER, likes INTEGER, comments INTEGER)")
+        if a.action in ("configure","trends","fans","tracking","backtest","dashboard"):
+            from modules.analytics import tracking
+            with closing(open_db(home,"analytics")) as analytics, analytics:
+                analytics.execute("BEGIN IMMEDIATE")
+                tracking.initialize(analytics)
+                if a.action == "backtest":
+                    print(dump(tracking.backtest(analytics)))
+                    return 0
+                if a.action == "fans":
+                    payload=json.load(sys.stdin)
+                    if payload.get("account") != a.account or payload.get("identity_checked") is not True:
+                        raise ValueError("先核对本人账号和粉丝总数")
+                    print(dump(tracking.record_fans(analytics,payload["total_fans"],tracking.now(),"verified")))
+                    return 0
+                if a.action in ("tracking","dashboard"):
+                    tracking.expire(analytics,tracking.now())
+                    if a.action == "tracking":
+                        print(dump(tracking.summary(analytics)))
+                    else:
+                        from modules.analytics.dashboard import export
+                        print(dump(export(analytics,home,a.days)))
+                    return 0
             if a.action == "configure":
                 with closing(open_db(home,"benchmark")) as benchmark:
                     init(benchmark)

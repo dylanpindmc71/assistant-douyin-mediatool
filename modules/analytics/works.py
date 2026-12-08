@@ -1,5 +1,5 @@
 """Ego Lite creator export and account-scoped SQLite snapshots."""
-import datetime as dt
+from . import tracking
 import json
 import math
 import sqlite3
@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 from tempfile import mkdtemp
-from zoneinfo import ZoneInfo
+
 
 COLUMNS = {
     'title': ('作品名称','TEXT'), 'publish_date': ('发布时间','TEXT'),
@@ -43,7 +43,7 @@ def convert(value, key):
     return round(number, 6)
 
 
-def ingest_export(export, database):
+def ingest_export(export, database, *, fans=None, captured_at=None):
     from openpyxl import load_workbook
     book = load_workbook(export, read_only=True, data_only=True)
     try:
@@ -61,25 +61,29 @@ def ingest_export(export, database):
             data = {k:convert(cells.get(label), k) for k,(label,_) in COLUMNS.items()}
             if not data['title'] or not data['publish_date']:
                 raise ValueError('作品缺少名称或发布时间')
+            data['video_id'] = tracking.video_id(cells)
             videos.append(data)
     finally:
         book.close()
     if not videos:
         raise ValueError('作品表为空')
-    stamp = dt.datetime.now(ZoneInfo('Asia/Shanghai')).strftime('%Y-%m-%d %H:%M:%S.%f')
+    stamp = captured_at or tracking.now()
+    tracking.identify(videos)
     conn = sqlite3.connect(database, timeout=20)
     try:
         with conn:
             conn.execute('BEGIN IMMEDIATE')
-            conn.execute('CREATE TABLE IF NOT EXISTS video_stats(timestamp DATETIME, ctr REAL)')
-            existing = {r[1] for r in conn.execute('PRAGMA table_info(video_stats)')}
-            for key,(_,kind) in COLUMNS.items():
-                if key not in existing:
-                    conn.execute(f'ALTER TABLE video_stats ADD COLUMN {key} {kind}')
-            # Legacy ctr stored 5s completion, not cover clicks.
-            names = ['timestamp','ctr',*COLUMNS]
+            tracking.initialize(conn)
+            if conn.execute("SELECT 1 FROM video_stats WHERE timestamp>=? AND julianday(timestamp) IS NOT NULL LIMIT 1",(stamp,)).fetchone():
+                raise ValueError("快照时间重复或早于已有数据")
+            names = ['timestamp','ctr',*COLUMNS,'video_id','work_key','identity_source']
             sql = f"INSERT INTO video_stats ({','.join(names)}) VALUES ({','.join('?' for _ in names)})"
-            conn.executemany(sql, [(stamp,v['finish_5s_rate'],*v.values()) for v in videos])
+            conn.executemany(sql, [(stamp,v['finish_5s_rate'],*(v[k] for k in names[2:])) for v in videos])
+            for video in videos:
+                tracking.checkpoint(conn,video,stamp)
+            tracking.expire(conn,stamp)
+            if fans is not None:
+                tracking.record_fans(conn,fans,stamp,'creator')
     finally:
         conn.close()
     return {'works':len(videos), **{k:sum(v[k] or 0 for v in videos) for k in ('plays','likes','comments')}}
@@ -123,6 +127,18 @@ if (new URL(await page.url()).origin !== "https://creator.douyin.com" || actual 
 return actual;
 }
 const actual = await verify();
+const fans = await page.evaluate(() => {
+  // Reject abbreviated, ambiguous and hidden counters.
+  const lines = document.body.innerText.split(/\n/).map(s => s.trim()).filter(Boolean);
+  const counts = new Set();
+  for(const [i,line] of lines.entries()){
+    const m = line.match(/^(?:粉丝总数|总粉丝数|粉丝数|粉丝总量)\s*[：:]?\s*([0-9,]*)$/);
+    if(!m) continue;
+    const raw = m[1] || lines[i+1] || "";
+    if(/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(raw)) counts.add(Number(raw.replaceAll(",","")));
+  }
+  return counts.size===1 && Number.isSafeInteger([...counts][0]) ? [...counts][0] : null;
+});
 await page.goto(base + "/data-center/content", {timeout: 18000});
 await page.waitForSelector('text="投稿列表"', {timeout: 12000});
 await page.click('text="投稿列表"', {label: "打开投稿列表"});
@@ -142,7 +158,7 @@ if (!download.suggestedFilename().endsWith(".xlsx")) {
 }
 await download.saveAs(config.path);
 await verify();
-console.log("DOUYIN_EXPORT " + JSON.stringify({account: actual, path: config.path}));
+console.log("DOUYIN_EXPORT " + JSON.stringify({account: actual, path: config.path, fans}));
 """
 
 
@@ -183,11 +199,13 @@ def run(account, profile, output, space_id=None):
         print(result.stdout + result.stderr, file=sys.stderr, end="")
         return 1
     space_id, receipt = read_receipt(result)
+    fans = receipt.pop("fans", None)
     if receipt != {"account": account, "path": str(export)} or not export.is_file():
         raise ValueError("Ego Lite 未给出与本次抓取相符的文件。")
 
     print(f"导出回执已核验，任务空间 {space_id}", file=sys.stderr)
-    summary = ingest_export(export, database)
+    summary = ingest_export(export, database, fans=fans)
+    summary["total_fans"] = fans
     print(json.dumps({**receipt, **summary, "database": str(database)}, ensure_ascii=False),
           flush=True)
     cleanup = ego_browser(f"const task = await taskSpace({space_id}); await task.finish({{keep: []}});")

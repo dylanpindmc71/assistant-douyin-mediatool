@@ -1,4 +1,4 @@
 interface:
   display_name: "抖音运营助手 · 独立版"
-  short_description: "拆解公开账号、总结授权群聊、审核单条回复并追踪自己的作品表现"
+  short_description: "拆解公开账号、总结授权群聊、处理单条回复、预测播放并生成离线看板"
   default_prompt: "使用 $assistant-douyin-mediatool-clean 检查本地配置，不访问账号或外发。"

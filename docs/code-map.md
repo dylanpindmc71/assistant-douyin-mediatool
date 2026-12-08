@@ -22,6 +22,13 @@ flowchart TD
   R --> D3[(engagement.sqlite3)]
   M --> D3
   W --> D4[(analytics.sqlite3)]
+  M --> T[analytics/tracking.py]
+  W --> T
+  T --> D4
+  M --> H[analytics/dashboard.py]
+  D4 --> H
+  D1 --> H
+  H --> V[离线 HTML]
   M -.-> F[feishu/tables.py]
   B -.-> F
   F -.-> L[私有 Base]
@@ -34,6 +41,8 @@ flowchart TD
 | 群聊 | [readHistory](../modules/group_digest/group-history.mjs) 只在任务内提炼，[store](../modules/group_digest/summary.py) 按群、日期和主题去重 | 群聊库 outbox 保存摘要，同步后仍保留 |
 | 互动 | [preview](../mediatool.py) 匹配规则，[定时许可](../modules/engagement/engagement.py) 与[单条回复](../modules/engagement/reply_once.py) 共用去重和回执 | events、replies、single_replies、single_reply_events、interactions、互动库 outbox |
 | 快照 | [works](../modules/analytics/works.py) 导出、校验、导入。主入口 trends 分批汇总 | video_stats |
+| 追踪与回测 | [tracking](../modules/analytics/tracking.py) 识别作品、维护粉丝时间序列、首日检查点、同期估计与七天误差 | analytics 库中的 account_stats、video_tracking、video_tracking_meta |
+| 离线看板 | [dashboard](../modules/analytics/dashboard.py) 选择数据，[模板](../modules/analytics/board.template) 和 [图表](../modules/analytics/board.js) 生成单文件 | 使用作品库和对标库，不载入群聊或私信内容 |
 | 可选飞书 | [tables](../integrations/feishu/tables.py) 建表、核对协作者、查重、同步 | 使用互动库的绑定信息，分别消费各自队列 |
 
 [测试](../tests/) 使用合成样本、临时目录与模拟回执，不能验证线上页面及授权状态。

@@ -29,7 +29,9 @@ function read() {
       const m=(n.getAttribute('aria-label')||n.title||'').match(/^(播放量?|点赞量?|获赞|评论量?|分享量?|收藏量?)\s*[：:]?\s*([\d,.]+[万亿]?)$/);
       if(m)metrics[m[1].slice(0,2)]=m[2];
     }
-    cards.push({id:match[2],kind:match[1],url:u.origin+u.pathname,title,raw,metrics});
+    const published=a.querySelector("time[datetime]")?.getAttribute("datetime");
+    const published_at=published && /^\d{4}-\d{2}-\d{2}/.test(published) ? published : null;
+    cards.push({published_at,id:match[2],kind:match[1],url:u.origin+u.pathname,title,raw,metrics});
   }
   return {handle,name:info.innerText.split('\n')[0],path:location.origin+location.pathname,cards,
     end:/没有更多|到底了/.test(list.innerText.slice(-100))};

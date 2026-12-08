@@ -1,6 +1,6 @@
 ---
 name: assistant-douyin-mediatool-clean
-description: 使用本人授权的抖音登录态拆解公开账号或视频，总结白名单群聊，为收到的私信评论拟稿或执行已授权的单条回复，导出并比较自己的作品数据。可选同步私有飞书多维表格。不得主动触达、群发或绕过平台限制。
+description: 使用本人授权的抖音登录态拆解公开账号或视频，总结白名单群聊，为收到的私信评论拟稿或执行已授权的单条回复，监控自身账号，分析作品、预测播放量、历史回测和生成本地可视化看板。可选同步私有飞书多维表格。不得主动触达、群发或绕过平台限制。
 ---
 
 # 抖音运营助手 · 独立版
@@ -18,6 +18,6 @@ description: 使用本人授权的抖音登录态拆解公开账号或视频，�
 1. **拆账号**。读[分析规范](modules/benchmark/guide.md)。只核对公开主页、昵称与唯一抖音号，同名无法确认时询问。已有定位空间命名为「独立版对标定位」，在 p1 保持已核对主页。执行 `python3 -B modules/benchmark/batch.py --account "$ACCOUNT" --data-root "$DATA" --space "$SPACE" --expect "$HANDLE" --limit 20 "$URL"`。ACCOUNT 为本人的本地账本，HANDLE 为目标。采集完成脚本清理空间，验证中断保留原空间。报告样本和缺口，无标签指标不得排名。将规范要求的七份分析写入本次输出目录，使用相同脚本、账号及目录参数加 `--attach "$RUN"` 代替采集参数。单视频按规范使用获准视觉素材。
 2. **总结群聊**。只读 status 中 groups 精确白名单，按[群聊流程](modules/group_digest/guide.md)逐群核对、脱敏、TOOL group 入库。不得默认 flush。
 3. **回私信评论**。先读[单条流程](modules/engagement/guide.md)。只读收到的真实事件，排除系统通知、群消息和自己发出的内容。默认仅拟稿。对私信可 TOOL preview，输入 account、peer_id、message_id、time（含 UTC 偏移）、type=dm、direction=inbound、text。历史事件跳过，无法分类留本地待处理。评论直接拟稿。仅在用户明确授权指定目标和逐字文案且平台允许时，才走单次许可。定时授权另见[限制](modules/engagement/scheduled.md)。暂停用 TOOL pause。
-4. **自身监控**。TOOL works 在专用空间核验后导出，登录交接完成后加 `--space-id 原编号` 继续。失败检查原空间。TOOL trends 查看最近两次按时间分组的快照，说明样本差异及缺失。finish_5s_rate 为 5 秒完播率，cover_ctr 为封面点击率，单位百分数。不得跨批累加。
+4. **自身监控、预测和可视化**。先读[看板与预测说明](docs/analytics.md)。仅需历史分析时不访问抖音。TOOL tracking 查看追踪，TOOL backtest 回测，TOOL dashboard --days 30 生成单文件看板，返回文件路径。只在用户要求预览时用独立 ego-lite 空间打开。作品和对标资料均属私有数据，不同步。置信评分不能当成命中率。缺少同期样本时说明原因。要更新数据时，TOOL works 在专用空间核验后导出，登录交接完成后加 `--space-id 原编号` 继续。失败检查原空间。TOOL trends 查看最近两次按时间分组的快照，说明样本差异及缺失。finish_5s_rate 为 5 秒完播率，cover_ctr 为封面点击率，单位百分数。不得跨批累加。
 
 返回覆盖范围、本地成果、实际外发情况与未验证项。不得将已生成草稿、页面可见或用户未确认的结果描述为已送达。
