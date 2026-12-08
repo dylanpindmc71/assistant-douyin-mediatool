@@ -1,0 +1,94 @@
+{
+  "name": "single_video_link_deconstruction_standard",
+  "version": "2026-06-29",
+  "workflow": [
+    "short_link_intake",
+    "redirect_resolution",
+    "video_id_extraction",
+    "web_page_open",
+    "temporary_download",
+    "probe_and_frame_extraction",
+    "analysis",
+    "delivery"
+  ],
+  "required_artifacts": [
+    "resolved_link.json",
+    "download_manifest.json",
+    "video_profile.json",
+    "frames/",
+    "frame_analysis.json",
+    "single_video_deconstruction.md",
+    "single_video_deconstruction.json",
+    "remake_script.md"
+  ],
+  "resolved_link_fields": [
+    "input.raw_user_text",
+    "input.extracted_url",
+    "resolution.platform",
+    "resolution.initial_url",
+    "resolution.final_url",
+    "resolution.canonical_url",
+    "resolution.video_id",
+    "resolution.method",
+    "resolution.redirect_chain",
+    "safety.cookies_read",
+    "safety.local_storage_read",
+    "safety.credential_files_read",
+    "safety.blocked_by_captcha_or_private",
+    "quality_notes"
+  ],
+  "download_manifest_fields": [
+    "video_id",
+    "canonical_url",
+    "download_status",
+    "source_policy",
+    "raw_streams",
+    "merged_media",
+    "retention",
+    "quality_notes"
+  ],
+  "deconstruction_fields": [
+    "video_id",
+    "title",
+    "url",
+    "metrics",
+    "evidence_basis",
+    "hook_analysis",
+    "narrative_structure",
+    "visual_effect_structure",
+    "frame_findings",
+    "viral_mechanism",
+    "replication",
+    "remake_script",
+    "confidence",
+    "quality_notes"
+  ],
+  "markdown_sections": [
+    "先说清楚",
+    "一句话拆这条",
+    "前三秒",
+    "结构时间线",
+    "抽帧发现",
+    "特效和剪辑模式",
+    "爆款机制",
+    "可复刻模板",
+    "同类选题",
+    "可直接拍脚本",
+    "风险"
+  ],
+  "safety_rules": [
+    "Use only ego-lite in an isolated Agent task space. Hand off verification and wait for the user.",
+    "Do not read cookies, localStorage, sessionStorage, browser profile credentials, or exported cookie jars.",
+    "Only use authorized visual media where permitted by the platform. Leave raw_user_text empty.",
+    "Do not bypass CAPTCHA, paywalls, private-account restrictions, or DRM.",
+    "Temporary media is kept until the user confirms deletion unless the user explicitly requests deletion after analysis."
+  ],
+  "quality_gates": [
+    "Final URL and video ID are recorded or a blocker is recorded.",
+    "Download status and stream source policy are recorded.",
+    "ffprobe succeeds when media is downloaded.",
+    "Frames exist and are referenced when media is downloaded.",
+    "Observed facts and inferred analysis are separated.",
+    "If download fails, structure analysis still proceeds from visible metadata/page content with lower confidence."
+  ]
+}

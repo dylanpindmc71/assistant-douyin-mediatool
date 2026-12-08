@@ -1,0 +1,39 @@
+# 代码地图
+
+从 [SKILL.md](../SKILL.md) 选择任务。实线表示本地调用与留存，虚线表示按需访问。
+
+```mermaid
+flowchart TD
+  A[Agent] --> M[mediatool.py]
+  A --> B[benchmark/batch.py]
+  A --> R[engagement/reply_once.py]
+  A --> E[engagement/engagement.py]
+  E --> R
+  M --> G[group_digest/summary.py]
+  M --> W[analytics/works.py]
+  M --> S[core/storage.py]
+  B --> S
+  R --> S
+  W -.-> X[ego-lite 独立空间]
+  B -.-> X
+  A -.-> X
+  B --> D1[(benchmark.sqlite3)]
+  G --> D2[(group_digest.sqlite3)]
+  R --> D3[(engagement.sqlite3)]
+  M --> D3
+  W --> D4[(analytics.sqlite3)]
+  M -.-> F[feishu/tables.py]
+  B -.-> F
+  F -.-> L[私有 Base]
+```
+
+| 查什么 | 入口与职责 | 关键表 |
+| --- | --- | --- |
+| 配置与账号 | [storage](../core/storage.py) 隔离路径，[主入口](../mediatool.py) 管理参数、账号锁和租约，[identity](../core/identity.mjs) 核对页面 | settings，位于互动库 |
+| 对标 | [batch](../modules/benchmark/batch.py) 通过 [collect](../modules/benchmark/collect.mjs) 采集，再 save、attach、按需 sync | benchmark_runs、benchmark_items、benchmark_sync |
+| 群聊 | [readHistory](../modules/group_digest/group-history.mjs) 只在任务内提炼，[store](../modules/group_digest/summary.py) 按群、日期和主题去重 | 群聊库 outbox 保存摘要，同步后仍保留 |
+| 互动 | [preview](../mediatool.py) 匹配规则，[定时许可](../modules/engagement/engagement.py) 与[单条回复](../modules/engagement/reply_once.py) 共用去重和回执 | events、replies、single_replies、single_reply_events、interactions、互动库 outbox |
+| 快照 | [works](../modules/analytics/works.py) 导出、校验、导入。主入口 trends 分批汇总 | video_stats |
+| 可选飞书 | [tables](../integrations/feishu/tables.py) 建表、核对协作者、查重、同步 | 使用互动库的绑定信息，分别消费各自队列 |
+
+[测试](../tests/) 使用合成样本、临时目录与模拟回执，不能验证线上页面及授权状态。

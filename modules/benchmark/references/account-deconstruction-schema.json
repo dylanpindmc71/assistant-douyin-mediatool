@@ -1,0 +1,90 @@
+{
+  "name": "account_deconstruction_standard",
+  "version": "2026-06-29",
+  "required_artifacts": [
+    "deep_deconstruction.md",
+    "account_strategy.json",
+    "top_videos_deconstruction.json",
+    "script_templates.json",
+    "visual_templates.json",
+    "topic_bank.json",
+    "content_calendar.json",
+    "collection_log.json"
+  ],
+  "optional_artifacts": [
+    "account_deconstruction.docx"
+  ],
+  "deep_deconstruction_sections": [
+    "先说清楚",
+    "一句话拆账号",
+    "内容飞轮",
+    "Top N 逐条拆",
+    "真正该学的结构",
+    "特效到底学什么",
+    "如果做同类账号",
+    "可直接复刻的拍摄脚本",
+    "最终判断"
+  ],
+  "top_video_fields": {
+    "rank": "number",
+    "video_id": "string|null",
+    "url": "string|null",
+    "title": "string",
+    "metrics": {
+      "likes": "number|null",
+      "comments": "number|null",
+      "favorites": "number|null",
+      "shares": "number|null",
+      "views": "number|null",
+      "raw_text": "object"
+    },
+    "evidence_basis": {
+      "observed": "string[]",
+      "inferred": "string[]",
+      "missing": "string[]"
+    },
+    "viral_trigger": "string",
+    "hook": "string",
+    "narrative_structure": "string[]",
+    "audience_psychology": "string",
+    "replicable_principle": "string",
+    "same_kind_topic": "string",
+    "visual_effect_mode": "string",
+    "shoot_edit_notes": "string[]",
+    "risk_notes": "string[]",
+    "confidence": "high|medium|low",
+    "quality_notes": "string[]"
+  },
+  "account_strategy_fields": {
+    "account": {
+      "name": "string",
+      "handle_or_id": "string",
+      "url": "string",
+      "platform": "string",
+      "sample_size": "number"
+    },
+    "one_sentence_positioning": "string",
+    "what_it_really_sells": "string",
+    "core_formula": "string",
+    "persona": "string",
+    "audience": {
+      "primary": "string",
+      "desires": "string[]",
+      "fears": "string[]",
+      "jobs_to_be_done": "string[]"
+    },
+    "content_flywheel": "object[]",
+    "content_pillars": "object[]",
+    "viral_templates": "object[]",
+    "visual_grammar": "string[]",
+    "publishing_rhythm": "string",
+    "same_kind_account_plan": "object"
+  },
+  "quality_rules": [
+    "A raw video list is never a final deliverable.",
+    "Every top video must include why it works, audience psychology, replicable principle, same-kind topic, and visual/effect mode.",
+    "Observed facts and inferred strategy must be separated.",
+    "Missing media/transcript must be recorded without blocking the strategic deconstruction.",
+    "If the user asks for Word output, render and visually verify the DOCX before delivery."
+  ]
+}
