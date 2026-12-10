@@ -33,3 +33,5 @@ tool trends
 先暂停正在使用旧源码的任务，保留原私有数据目录。把代码切换到 Git 标签 `v1.1` 或解压同版发行包，使用原 ACCOUNT 和 DATA 执行 `tool status`、`tool dashboard`、`tool mobile-dashboard`。已初始化过的账号沿用原账本与规则；审核功能第一次使用时在互动库增建所需表。新安装仍按上面的 configure 步骤建立四库。核对数据后恢复原任务。
 
 要在聊天里收卡片，按[手机看板](docs/mobile-dashboard.md)另行安装 Pillow、核对和绑定私聊，再创建自己的调度。要在手机处理特殊留言，按[审核待办](docs/review-inbox.md)设置默认文案、有效期和管理员。
+
+**可选群日报**　完成本人账号配置后，告诉 Agent 完整群名和要关注的内容。默认没有群、重点或群日报任务。要长期使用时再指定时间，Word 与飞书投递分别设置。[配置步骤](docs/group-report.md)

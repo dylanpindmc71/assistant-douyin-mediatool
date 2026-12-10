@@ -62,3 +62,5 @@ flowchart TD
 手机页和卡片共用 [mobile.py](../modules/analytics/mobile.py) 的只读投影。账号目录下的 mobile-feishu.json 保存待发送批次与投递回执。[飞书网页登录](../integrations/feishu/mobile_web.py) 核验组织和访问者后读取同一投影。[审核模块](../modules/engagement/review.py) 将草稿版本、来源与通知记录写入互动库 review_items 和 review_notices；[review_queue](../integrations/feishu/review_queue.py) 负责私有表格读写、模板同步和私聊通知。
 
 在防主动触达分支，[contact_guard](../modules/engagement/contact_guard.py) 在任务入口核对用途。[reply_once](../modules/engagement/reply_once.py) 在 prepare 与 claim 核对用途、答复文案和已登记的入站来源，互动库 inbound_observations 只保存来源与绑定的 HMAC。
+
+[账号配置与定时计划](../modules/group_digest/commands.py) → [按群、日期、话题归档](../modules/group_digest/summary.py) → [生成 Word](../modules/group_digest/report.py)。每个账号保存自己的群、重点、附件和投递回执。电脑工作台只读摘要。[使用说明](group-report.md)

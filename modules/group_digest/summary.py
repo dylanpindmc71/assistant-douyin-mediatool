@@ -1,18 +1,35 @@
 """One local summary per authorized group, day and topic."""
 import datetime as dt
 import re
+import json
 
 
-def store(db, payload, account, groups, family, key_for, enqueue):
+def names(values, label):
+    if not isinstance(values, list) or any(not isinstance(v, str) or not v.strip() for v in values):
+        raise ValueError(label + "应为非空文本组成的列表，可用空列表清除")
+    return list(dict.fromkeys(v.strip() for v in values))
+
+
+def store(db, payload, account, groups, family, key_for, enqueue, configured_focus):
     group = payload["group"]
     if payload["account"] != account or not authorized_group(group, groups, family):
         raise ValueError("群未授权")
     date = dt.date.fromisoformat(payload["date"]).isoformat()
-    fields = {k: payload[k].strip() for k in ("话题", "摘要", "证据", "覆盖", "选题与关键词")
-              if isinstance(payload[k], str) and payload[k].strip()}
-    if len(fields) != 5:
+    focus = names(payload.get("focus", configured_focus), "关注重点")
+    if not focus:
+        raise ValueError("请管理员指定本次或本账号的关注重点")
+    fields = {k: payload[k].strip() for k in ("话题", "摘要", "证据", "覆盖")
+              if isinstance(payload.get(k), str) and payload[k].strip()}
+    if len(fields) != 4:
         raise ValueError("群摘要缺少必要字段")
+    if payload.get("选题与关键词"):
+        fields["选题与关键词"] = payload["选题与关键词"].strip()
     key = key_for(group, date, fields["话题"])
+    if "详细内容" in payload:
+        from .report import save_details
+        save_details(db, key, fields, payload["详细内容"], focus)
+    db.execute("CREATE TABLE IF NOT EXISTS group_report_scope(topic_key TEXT PRIMARY KEY, focus TEXT NOT NULL)")
+    db.execute("INSERT OR REPLACE INTO group_report_scope VALUES(?,?)", (key, json.dumps(focus, ensure_ascii=False)))
     enqueue(db, key, "群聊摘要", dict(fields, 群=group, 日期=date))
     return dict(saved=True, key=key)
 

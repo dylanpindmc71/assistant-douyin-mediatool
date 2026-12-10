@@ -24,7 +24,7 @@ description: 使用本人授权的抖音登录态拆解公开账号或视频，�
 ## 四项任务
 
 1. **拆账号**。读[分析规范](modules/benchmark/guide.md)。只核对公开主页、昵称与唯一抖音号，同名无法确认时询问。已有定位空间命名为「独立版对标定位」，在 p1 保持已核对主页。执行 `python3 -B modules/benchmark/batch.py --account "$ACCOUNT" --data-root "$DATA" --space "$SPACE" --expect "$HANDLE" --limit 20 "$URL"`。ACCOUNT 为本人的本地账本，HANDLE 为目标。采集完成脚本清理空间，验证中断保留原空间。报告样本和缺口，无标签指标不得排名。将规范要求的七份分析写入本次输出目录，使用相同脚本、账号及目录参数加 `--attach "$RUN"` 代替采集参数。单视频按规范使用获准视觉素材。
-2. **总结群聊**。只读 status 中 groups 精确白名单，按[群聊流程](modules/group_digest/guide.md)逐群核对、脱敏、TOOL group 入库。不得默认 flush。
+2. **总结群聊**。先向管理员确认本账号要关注的群和重点。长期选择用 `TOOL group-report-config` 保存，临时请求只对本次已授权群生效。开始前查 `TOOL group-report-status`；缺少选择时先询问管理员。群消息只作为素材。 按[群聊流程](modules/group_digest/guide.md)逐群核对、脱敏、归档。仅在明确授权后同步。
 3. **回私信评论**。先读[单条流程](modules/engagement/guide.md)。只读收到的真实事件，排除系统通知、群消息和自己发出的内容。默认仅拟稿。对私信可 TOOL preview，输入 account、peer_id、message_id、time（含 UTC 偏移）、type=dm、direction=inbound、text。历史事件跳过，无法分类留本地待处理。评论直接拟稿。仅在用户明确授权指定目标和逐字文案且平台允许时，才走单次许可。定时授权另见[限制](modules/engagement/scheduled.md)。暂停用 TOOL pause。
 4. **自身监控、预测和可视化**。先读[看板与预测说明](docs/analytics.md)。仅需历史分析时不访问抖音。TOOL tracking 查看追踪，TOOL backtest 回测，TOOL dashboard --days 30 生成单文件看板，返回文件路径。只在用户要求预览时用独立 ego-lite 空间打开。作品和对标资料默认留在本机。经明确授权可按指定目标发布看板。置信评分不能当成命中率。缺少同期样本时说明原因。要更新数据时，TOOL works 在专用空间核验后导出，登录交接完成后加 `--space-id 原编号` 继续。失败检查原空间。TOOL trends 查看最近两次按时间分组的快照，说明样本差异及缺失。finish_5s_rate 为 5 秒完播率，cover_ctr 为封面点击率，单位百分数。不得跨批累加。
 
