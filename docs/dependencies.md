@@ -16,3 +16,5 @@ python3 -c 'import sys, sqlite3, fcntl, zoneinfo; assert sys.version_info >= (3,
 Python 版本下限来自工具语法和标准库接口。SQLite 引擎至少 3.24.0，用于 UPSERT。使用 Python 自带的 sqlite3 接口，无需 pip 安装 sqlite3 或安装独立数据库服务器。缺少 sqlite3、fcntl 或时区数据时先修复运行环境。原生 Windows 缺少 fcntl，未验证兼容性。浏览器脚本通过 ego-browser nodejs 执行，不能改用日常浏览器。
 
 离线可视化使用随包内置的 Apache ECharts 6.0.0。生成报告无需 npm、网络、飞书或抖音 CLI。见[看板说明](analytics.md)。
+
+飞书卡片出图依赖 [Pillow](../requirements-mobile-card.txt) 与中文字体；私有网页依赖 [Flask 和 Waitress](../requirements-mobile-web.txt)。仅本地 HTML 无需这两组依赖。运行含所有可选功能的测试前，请在同一虚拟环境安装这两份 requirements，并设置可用中文字体。

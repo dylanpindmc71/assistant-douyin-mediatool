@@ -1,7 +1,7 @@
 "use strict";
 const $ = (s) => document.querySelector(s),
   D = JSON.parse($("#data").textContent);
-const names = ["账号总览", "作品分析", "播放预测", "对标分析"],
+const names = ["账号总览", "作品分析", "播放预测", "对标分析", "群聊总结"],
   colors = ["#ff914c", "#ff5399", "#ae80ff", "#559bff"];
 const fmt = (n) =>
   n == null || !Number.isFinite(n)
@@ -811,6 +811,23 @@ function benchmark() {
       runs.flatMap((b) => b[k].map((v) => [v, b.name])),
     );
 }
+function groupSummaries() {
+  const all = (D.group_summaries || []).filter((row) => within(row["日期"]));
+  if (!all.length) return missing("所选日期内暂无已归档的群聊总结，可切换到全部时间查看。");
+  const groups = [...new Set(all.map((row) => row["群"]))];
+  options([["", "全部群聊"], ...groups.map((name) => [name, name])]);
+  const rows = filter ? all.filter((row) => row["群"] === filter) : all;
+  $("#note").textContent = "按日报日期排列 · " + rows.length + " 条话题摘要";
+  kpis.hidden = true;
+  const box = card("讨论重点", "按话题整理已归档的核心要点。", "wide");
+  for (const row of rows) {
+    const item = el(box, "div", null, "digest");
+    el(item, "small", row["日期"] + "　·　" + row["群"]);
+    el(item, "h3", row["话题"]);
+    const list = el(item, "ul");
+    for (const point of row["要点"]) el(list, "li", point);
+  }
+}
 function render() {
   charts.forEach((c) => c.dispose());
   charts = [];
@@ -822,7 +839,7 @@ function render() {
     .querySelectorAll("nav button")
     .forEach((b, i) => b.setAttribute("aria-current", String(tab === i)));
   $("h1").textContent = names[tab];
-  [overview, content, prediction, benchmark][tab]();
+  [overview, content, prediction, benchmark, groupSummaries][tab]();
   $("footer").textContent =
     "生成于 " + D.created + " · 北京时间 · 仅供本地查看";
 }

@@ -45,7 +45,11 @@ def base(op, *args):
 
 
 def privacy(db):
-    args = ("--token", setting(db, "base"), "--type", "bitable")
+    return privacy_for_token(setting(db, "base"))
+
+
+def privacy_for_token(token):
+    args = ("--token", token, "--type", "bitable")
     settings = call_lark("drive", "permission-get-setting", *args)["permission_public"]
     if settings.get("link_share_entity") not in ("closed", "off", ""):
         raise ValueError("无法确认飞书链接分享已关闭")
@@ -119,13 +123,17 @@ def setup(db):
 
 
 def records(db, tab, key=None):
+    yield from table_records(setting(db, "base"), setting(db, "table_ids")[tab], key)
+
+
+def table_records(token, table_id, key=None):
     offset = 0
     while True:
         args = [
             "--base-token",
-            setting(db, "base"),
+            token,
             "--table-id",
-            setting(db, "table_ids")[tab],
+            table_id,
             "--offset",
             str(offset),
             "--limit",
@@ -225,3 +233,39 @@ def flush(db, queue=None):
         queue.commit()
         total += 1
     return {"synced": total}
+
+
+def inventory(op, token, *args):
+    is_cursor = op.startswith("dashboard")
+    cursor = None
+    offset = 0
+    visited = set()
+    key = {
+        "table-list": "tables",
+        "field-list": "fields",
+        "dashboard-list": "dashboards",
+        "dashboard-block-list": "blocks",
+    }[op]
+    while True:
+        paging = (
+            ["--page-size", "100"]
+            if is_cursor
+            else ["--limit", "100", "--offset", str(offset)]
+        )
+        if cursor:
+            paging += ["--page-token", cursor]
+        data = base(op, "--base-token", token, *args, *paging)
+        rows = data.get(key, data.get("items"))
+        if not isinstance(rows, list):
+            raise ValueError("无法核验飞书目录：" + op)
+        yield from rows
+        if not data.get("has_more") and (is_cursor or len(rows) < 100):
+            break
+        if not rows:
+            raise ValueError("飞书目录分页无进展")
+        if is_cursor:
+            cursor = data.get("page_token") or data.get("next_page_token")
+            if not cursor or cursor in visited:
+                raise ValueError("飞书分页标记异常")
+            visited.add(cursor)
+        offset += len(rows)

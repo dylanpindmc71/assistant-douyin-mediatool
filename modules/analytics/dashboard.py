@@ -7,6 +7,7 @@ import tempfile
 from contextlib import closing
 from pathlib import Path
 
+from modules.group_digest.summary import dashboard_rows
 from .tracking import now, parse
 
 HERE = Path(__file__).resolve().parent
@@ -131,6 +132,7 @@ def dataset(db, home, days):
         tracking=tracking,
         history=history,
         benchmarks=benchmark(home),
+        group_summaries=dashboard_rows(home),
         created=now()[:16],
         days=days,
     )
@@ -175,4 +177,5 @@ def export(db, home, days=30):
         works=len(payload["works"]),
         checkpoints=len(payload["tracking"]),
         benchmark_runs=len(payload["benchmarks"]),
+        group_summaries=len(payload["group_summaries"]),
     )

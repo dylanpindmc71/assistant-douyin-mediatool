@@ -28,7 +28,16 @@ flowchart TD
   M --> H[analytics/dashboard.py]
   D4 --> H
   D1 --> H
+  D2 --> H
   H --> V[离线 HTML]
+  M --> P[analytics/mobile_commands.py]
+  P --> J[analytics/mobile.py 汇总四库]
+  J --> U[手机 HTML]
+  P -.-> K[feishu/card_delivery.py 私聊卡片]
+  P -.-> N[feishu/mobile.py 专用 Base]
+  E --> Q[engagement/review.py]
+  Q --> D3
+  Q -.-> I[feishu/review_queue.py 审核表和提醒]
   M -.-> C[douyin_cli/adapter.py]
   C -.-> O[官方 CLI 帮助和登录状态]
   M -.-> F[feishu/tables.py]
@@ -44,8 +53,10 @@ flowchart TD
 | 互动 | [preview](../mediatool.py) 匹配规则，[定时许可](../modules/engagement/engagement.py) 与[单条回复](../modules/engagement/reply_once.py) 共用去重和回执 | events、replies、single_replies、single_reply_events、interactions、互动库 outbox |
 | 快照 | [works](../modules/analytics/works.py) 导出、校验、导入。主入口 trends 分批汇总 | video_stats |
 | 追踪与回测 | [tracking](../modules/analytics/tracking.py) 识别作品、维护粉丝时间序列、首日检查点、同期估计与七天误差 | analytics 库中的 account_stats、video_tracking、video_tracking_meta |
-| 离线看板 | [dashboard](../modules/analytics/dashboard.py) 选择数据，[模板](../modules/analytics/board.template) 和 [图表](../modules/analytics/board.js) 生成单文件 | 使用作品库和对标库，不载入群聊或私信内容 |
+| 离线看板 | [dashboard](../modules/analytics/dashboard.py) 选择数据，[模板](../modules/analytics/board.template) 和 [图表](../modules/analytics/board.js) 生成单文件 | 使用作品库、对标库和授权群的已归档要点 |
 | 可选抖音 CLI | [接入指南](../integrations/douyin_cli/guide.md) 与 [适配器](../integrations/douyin_cli/adapter.py) 提供检查、绑定、复核、断开。授权查询由 Agent 调用官方客户端 | 仅在互动库 settings 保存绑定摘要 |
 | 可选飞书 | [tables](../integrations/feishu/tables.py) 建表、核对协作者、查重、同步 | 使用互动库的绑定信息，分别消费各自队列 |
 
 [测试](../tests/) 使用合成样本、临时目录与模拟回执，不能验证线上页面及授权状态。
+
+手机页和卡片共用 [mobile.py](../modules/analytics/mobile.py) 的只读投影。账号目录下的 mobile-feishu.json 保存待发送批次与投递回执。[飞书网页登录](../integrations/feishu/mobile_web.py) 核验组织和访问者后读取同一投影。[审核模块](../modules/engagement/review.py) 将草稿版本、来源与通知记录写入互动库 review_items 和 review_notices；[review_queue](../integrations/feishu/review_queue.py) 负责私有表格读写、模板同步和私聊通知。

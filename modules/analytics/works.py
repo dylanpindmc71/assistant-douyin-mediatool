@@ -204,12 +204,18 @@ def run(account, profile, output, space_id=None):
         raise ValueError("Ego Lite 未给出与本次抓取相符的文件。")
 
     print(f"导出回执已核验，任务空间 {space_id}", file=sys.stderr)
-    summary = ingest_export(export, database, fans=fans)
+    captured_at = tracking.now()
+    summary = ingest_export(export, database, captured_at=captured_at, fans=fans)
+    summary["captured_at"] = captured_at
     summary["total_fans"] = fans
+    try:
+        cleanup = ego_browser(f"const task = await taskSpace({space_id}); await task.finish({{keep: []}});")
+        cleaned = cleanup.returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        cleaned = False
+    if not cleaned:
+        summary["cleanup_warning"] = f"作品已入库，任务空间 {space_id} 待清理"
+        print(summary["cleanup_warning"], file=sys.stderr)
     print(json.dumps({**receipt, **summary, "database": str(database)}, ensure_ascii=False),
           flush=True)
-    cleanup = ego_browser(f"const task = await taskSpace({space_id}); await task.finish({{keep: []}});")
-    if cleanup.returncode:
-        print(f"任务空间 {space_id} 清理失败：{cleanup.stderr.strip()}", file=sys.stderr)
-        return 1
     return 0

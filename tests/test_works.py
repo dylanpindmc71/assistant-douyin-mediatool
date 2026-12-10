@@ -1,3 +1,7 @@
+import io
+import json
+from contextlib import redirect_stdout, redirect_stderr
+from unittest.mock import patch
 import sqlite3
 import subprocess
 import tempfile
@@ -50,6 +54,28 @@ class EgoExportTests(unittest.TestCase):
             with sqlite3.connect(db) as con:
                 self.assertEqual(con.execute('select title,ctr,finish_5s_rate,finish_rate,avg_duration_sec,cover_ctr,bounce_2s_rate from video_stats order by rowid').fetchall(),
                                  [('old',33,None,None,None,None,None),('新作品',40,40,0.2,1.75,100,None)])
+
+    def test_committed_capture_survives_browser_cleanup_timeout(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            def browser(script):
+                if "await task.finish" in script:
+                    raise subprocess.TimeoutExpired("ego-browser", 120)
+                export = next((root / "exports").iterdir()) / "作品列表.xlsx"
+                book = Workbook()
+                book.active.append(["作品名称", "发布时间", "播放量"])
+                book.active.append(["作品", "2026-12-09", 10])
+                book.save(export)
+                book.close()
+                receipt = json.dumps(dict(account="fixture", path=str(export), fans=11))
+                return subprocess.CompletedProcess([], 0, "DOUYIN_SPACE 42\nDOUYIN_EXPORT " + receipt, "")
+            output = io.StringIO()
+            with patch.object(works, "ego_browser", side_effect=browser), redirect_stdout(output), redirect_stderr(io.StringIO()):
+                self.assertEqual(works.run("fixture", "fixture", root), 0)
+            result = json.loads(output.getvalue())
+            self.assertIn("42", result["cleanup_warning"])
+            with sqlite3.connect(root / "analytics.sqlite3") as db:
+                self.assertEqual(db.execute("SELECT timestamp FROM video_stats").fetchall(), [(result["captured_at"],)])
 
     def test_invalid_export_does_not_create_database(self):
         with tempfile.TemporaryDirectory() as folder:

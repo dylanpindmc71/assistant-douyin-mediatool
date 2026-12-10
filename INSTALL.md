@@ -27,3 +27,9 @@ tool trends
 ```
 
 首次应为 shadow、scheduled_enabled=false、private_verified=false，快照为空。无需飞书。新终端或调度器须重新提供解释器、目录和账号，环境变量本身不会被脚本自动读取。首次实际导出由 Agent 按[入口](SKILL.md)操作。若需停用，先停新建任务，再执行 `tool pause`，不要删除私有库。
+
+## 从早期干净版升级到 v1.1
+
+先暂停正在使用旧源码的任务，保留原私有数据目录。把代码切换到 Git 标签 `v1.1` 或解压同版发行包，使用原 ACCOUNT 和 DATA 执行 `tool status`、`tool dashboard`、`tool mobile-dashboard`。已初始化过的账号沿用原账本与规则；审核功能第一次使用时在互动库增建所需表。新安装仍按上面的 configure 步骤建立四库。核对数据后恢复原任务。
+
+要在聊天里收卡片，按[手机看板](docs/mobile-dashboard.md)另行安装 Pillow、核对和绑定私聊，再创建自己的调度。要在手机处理特殊留言，按[审核待办](docs/review-inbox.md)设置默认文案、有效期和管理员。

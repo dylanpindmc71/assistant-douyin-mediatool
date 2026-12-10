@@ -29,17 +29,21 @@ def folder(root, account):
     except FileExistsError:
         if marker.read_text() != account:
             raise ValueError('数据目录与账号不符')
-    for name in [n+'.sqlite3' for n in NAMES] + ['reports', 'exports', 'operations.lock']:
+    for name in [n+'.sqlite3' for n in NAMES] + ['reports', 'exports', 'operations.lock', 'review.lock', 'mobile-feishu.lock', 'mobile-feishu.json']:
         p = home / name
         if p.is_symlink() or (p.is_file() and p.stat().st_nlink > 1):
             raise ValueError('拒绝链接文件')
     return home
 
 
-def open_db(home, name):
+def open_db(home, name, *, readonly=False):
     if name not in NAMES:
         raise ValueError('未知数据库')
-    db = sqlite3.connect(home / (name + '.sqlite3'), timeout=20)
+    path = home / (name + '.sqlite3')
+    if readonly:
+        db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=20)
+    else:
+        db = sqlite3.connect(path, timeout=20)
     db.row_factory = sqlite3.Row
     return db
 

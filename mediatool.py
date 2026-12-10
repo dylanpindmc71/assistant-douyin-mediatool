@@ -283,9 +283,20 @@ def main():
     parser.add_argument("--data-root",type=Path)
     parser.add_argument("--space-id",type=int)
     parser.add_argument("--days",type=int,choices=(0,7,30,90),default=30)
-    parser.add_argument("action", choices=("cli-check cli-connect cli-status cli-disconnect status configure works trends fans tracking backtest dashboard preview begin-run end-run pause "
+    parser.add_argument("action", choices=("mobile-card mobile-serve mobile-dashboard mobile-sync mobile-create mobile-bind mobile-disable mobile-status mobile-cycle mobile-bind-chat cli-check cli-connect cli-status cli-disconnect status configure works trends fans tracking backtest dashboard preview begin-run end-run pause "
                         "group setup-base private-verified sync-rules flush flush-groups").split())
+    parser.add_argument("--collect", action="store_true", help="mobile-cycle 先采集新作品")
+    parser.add_argument("--push-card", action="store_true", help="定时采集成功后发送已绑定的私聊卡片，或恢复待推送批次")
+    parser.add_argument("--daily", action="store_true", help="按北京时间合并同一天的定时采集推送")
     a = parser.parse_args()
+    if a.daily and not (a.action == "mobile-cycle" and a.collect and a.push_card):
+        parser.error("--daily 需要 mobile-cycle --collect --push-card")
+    if a.push_card and a.action != "mobile-cycle":
+        parser.error("--push-card 仅用于 mobile-cycle")
+    if a.collect and a.action != "mobile-cycle":
+        parser.error("--collect 仅用于 mobile-cycle")
+    if a.space_id is not None and a.action not in ("works", "mobile-cycle"):
+        parser.error("--space-id 仅适用于 works 或 mobile-cycle")
     if a.action == "cli-check":
         from integrations.douyin_cli.adapter import locate, probe
         print(dump(probe(locate())))
@@ -293,6 +304,19 @@ def main():
     if not a.account or a.data_root is None:
         parser.error("请指定 --account 和 --data-root")
     home = folder(a.data_root, a.account)
+    if a.action == "mobile-serve":
+        try:
+            from integrations.feishu.mobile_web import serve
+            serve(home)
+        except ModuleNotFoundError as error:
+            if error.name not in ("flask", "waitress"):
+                raise
+            parser.error("私有网页版需要在当前环境安装 requirements-mobile-web.txt")
+        return 0
+    if a.action.startswith("mobile-"):
+        from modules.analytics.mobile_commands import dispatch as mobile_dispatch
+        print(dump(mobile_dispatch(a, home)))
+        return 0
     with (home/"operations.lock").open("a") as lock, closing(connect(a.data_root,a.account)) as db:
         fcntl.flock(lock,fcntl.LOCK_EX)
         if a.action in ("cli-connect", "cli-status", "cli-disconnect"):

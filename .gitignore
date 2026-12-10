@@ -62,3 +62,7 @@ build/
 *.webp
 *.jpeg
 *.html
+
+mobile-feishu.json
+review-config.json
+card-target.json

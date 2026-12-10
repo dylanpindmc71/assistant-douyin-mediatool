@@ -1,3 +1,4 @@
+from contextlib import closing
 import datetime as dt
 import json
 import subprocess
@@ -145,6 +146,24 @@ class Analytics(unittest.TestCase):
         for value in ("1万", False, -1):
             with self.assertRaises(ValueError):
                 t.record_fans(self.db, value, "2025-04-01 11:00:00", "verified")
+
+    def test_desktop_group_summary_projection(self):
+        import mediatool
+        from modules.group_digest.summary import dashboard_rows
+
+        home = mediatool.folder(self.home, "sample")
+        with closing(mediatool.connect(self.home, "sample")) as db, db:
+            mediatool.put(db, "groups", ["授权群"])
+        with closing(mediatool.open_db(home, "group_digest")) as db, db:
+            db.execute("CREATE TABLE outbox(id TEXT PRIMARY KEY, tab TEXT, body TEXT, state TEXT)")
+            for group in ("授权群", "其他群"):
+                mediatool.enqueue(db, group, "群聊摘要", {
+                    "日期":"2026-12-09", "群":group, "话题":"讨论重点", "摘要":"第一项已确认。第二项仍在讨论。\n第一项已确认。",
+                    "覆盖":"部分", "证据":"私有消息原文"
+                })
+        self.assertEqual(dashboard_rows(home), [{
+            "日期":"2026-12-09", "群":"授权群", "话题":"讨论重点", "要点":["第一项已确认。", "第二项仍在讨论。"]
+        }])
 
     def test_offline_report_and_untrusted_text(self):
         self.sample(1, 1, title="</script><script>alert(1)</script>")

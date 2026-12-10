@@ -1,0 +1,157 @@
+{
+  "schema": "2.0",
+  "config": {
+    "width_mode": "default",
+    "update_multi": true,
+    "enable_forward": false,
+    "style": {
+      "color": {
+        "cus-bg": {
+          "light_mode": "rgba(18,18,24,1)",
+          "dark_mode": "rgba(18,18,24,1)"
+        },
+        "cus-surface": {
+          "light_mode": "rgba(29,29,38,1)",
+          "dark_mode": "rgba(29,29,38,1)"
+        },
+        "cus-stroke": {
+          "light_mode": "rgba(81,77,91,1)",
+          "dark_mode": "rgba(81,77,91,1)"
+        },
+        "cus-text": {
+          "light_mode": "rgba(255,249,245,1)",
+          "dark_mode": "rgba(255,249,245,1)"
+        },
+        "cus-muted": {
+          "light_mode": "rgba(197,190,206,1)",
+          "dark_mode": "rgba(197,190,206,1)"
+        },
+        "cus-accent": {
+          "light_mode": "rgba(255,146,76,1)",
+          "dark_mode": "rgba(255,146,76,1)"
+        },
+        "cus-pink": {
+          "light_mode": "rgba(255,83,153,1)",
+          "dark_mode": "rgba(255,83,153,1)"
+        },
+        "cus-purple": {
+          "light_mode": "rgba(172,131,255,1)",
+          "dark_mode": "rgba(172,131,255,1)"
+        },
+        "cus-blue": {
+          "light_mode": "rgba(84,156,255,1)",
+          "dark_mode": "rgba(84,156,255,1)"
+        }
+      }
+    },
+    "summary": {
+      "content": ""
+    }
+  },
+  "body": {
+    "padding": "0px",
+    "elements": [
+      {
+        "tag": "column_set",
+        "background_style": "cus-bg",
+        "columns": [
+          {
+            "tag": "column",
+            "width": "weighted",
+            "weight": 1,
+            "vertical_spacing": "8px",
+            "padding": "10px",
+            "elements": [
+              {
+                "tag": "markdown",
+                "content": ""
+              },
+              {
+                "tag": "markdown",
+                "content": ""
+              },
+              {
+                "tag": "img",
+                "img_key": "{{fans_image_key}}",
+                "alt": {
+                  "tag": "plain_text",
+                  "content": ""
+                },
+                "scale_type": "fit_horizontal",
+                "preview": true
+              },
+              {
+                "tag": "img",
+                "img_key": "{{rank_image_key}}",
+                "alt": {
+                  "tag": "plain_text",
+                  "content": ""
+                },
+                "scale_type": "fit_horizontal",
+                "preview": true
+              },
+              {
+                "tag": "collapsible_panel",
+                "expanded": false,
+                "header": {
+                  "title": {
+                    "tag": "markdown",
+                    "content": ""
+                  },
+                  "background_color": "cus-surface",
+                  "width": "fill",
+                  "padding": "12px",
+                  "icon": {
+                    "tag": "standard_icon",
+                    "token": "down-small-ccm_outlined",
+                    "color": "cus-accent",
+                    "size": "20px 20px"
+                  },
+                  "icon_position": "right",
+                  "icon_expanded_angle": 180
+                },
+                "border": {
+                  "color": "cus-stroke",
+                  "corner_radius": "8px"
+                },
+                "padding": "12px",
+                "vertical_spacing": "12px",
+                "elements": [],
+                "background_color": "cus-surface"
+              },
+              {
+                "tag": "collapsible_panel",
+                "expanded": false,
+                "header": {
+                  "title": {
+                    "tag": "markdown",
+                    "content": ""
+                  },
+                  "background_color": "cus-surface",
+                  "width": "fill",
+                  "padding": "12px",
+                  "icon": {
+                    "tag": "standard_icon",
+                    "token": "down-small-ccm_outlined",
+                    "color": "cus-accent",
+                    "size": "20px 20px"
+                  },
+                  "icon_position": "right",
+                  "icon_expanded_angle": 180
+                },
+                "border": {
+                  "color": "cus-stroke",
+                  "corner_radius": "8px"
+                },
+                "padding": "12px",
+                "vertical_spacing": "12px",
+                "elements": [],
+                "background_color": "cus-surface"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

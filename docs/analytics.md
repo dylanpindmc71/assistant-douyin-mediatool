@@ -32,3 +32,5 @@
 4. 有至少 3 个同期历史预测可对照时，以实际值与未校准估计之比的中位数修正，系数限制在 0.75 至 1.25。误差为各有效检查点绝对百分比误差的平均值，采集密集的作品权重较高。置信评分是按发布时长及样本量设置的启发式指标，不是准确率或概率。
 
 算法改编自 [TzFilm-Douyin-Tool](https://github.com/TradingAi666/TzFilm-Douyin-Tool/blob/main/douyin_new_video_tracker.py)，保留[原始 MIT 声明](../README.md#版权及许可)。本版采用固定结算窗口、最低样本量和历史误差校准。看板内嵌 Apache ECharts 6.0.0，附带 [LICENSE](../modules/analytics/vendor/LICENSE)、[NOTICE](../modules/analytics/vendor/NOTICE) 和 [D3 声明](../modules/analytics/vendor/licenses/LICENSE-d3)。第三方组件沿用各自许可。
+
+「群聊总结」只读取当前白名单群的归档摘要，按日期和主题拆成一句一条的要点。电脑工作台不含群消息原文。手机三屏和飞书私聊卡片见[使用指南](mobile-dashboard.md)。
