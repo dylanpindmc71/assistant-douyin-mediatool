@@ -60,3 +60,5 @@ flowchart TD
 [测试](../tests/) 使用合成样本、临时目录与模拟回执，不能验证线上页面及授权状态。
 
 手机页和卡片共用 [mobile.py](../modules/analytics/mobile.py) 的只读投影。账号目录下的 mobile-feishu.json 保存待发送批次与投递回执。[飞书网页登录](../integrations/feishu/mobile_web.py) 核验组织和访问者后读取同一投影。[审核模块](../modules/engagement/review.py) 将草稿版本、来源与通知记录写入互动库 review_items 和 review_notices；[review_queue](../integrations/feishu/review_queue.py) 负责私有表格读写、模板同步和私聊通知。
+
+[账号配置与定时计划](../modules/group_digest/commands.py) → [按群、日期、话题归档](../modules/group_digest/summary.py) → [生成 Word](../modules/group_digest/report.py)。每个账号保存自己的群、重点、附件和投递回执。电脑工作台只读摘要。[使用说明](group-report.md)

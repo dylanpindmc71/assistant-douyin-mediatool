@@ -65,7 +65,7 @@ class Release(unittest.TestCase):
     def test_group_allowlist_and_no_copy_to_engagement(self):
         self.cli('configure', self.config)
         p = dict(account=self.account, group='示例群', date='2025-01-01',
-                 话题='主题', 摘要='样例', 证据='匿名', 覆盖='部分', 选题与关键词='示例')
+                 focus=['示例'], 话题='主题', 摘要='样例', 证据='匿名', 覆盖='部分', 选题与关键词='示例')
         self.cli('group', dict(p, group='示例群扩展'), fail=True)
         self.cli('group', p)
         self.cli('group', dict(p, 摘要='更新'))
