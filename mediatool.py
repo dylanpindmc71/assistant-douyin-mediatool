@@ -16,6 +16,7 @@ import unicodedata
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from core.storage import folder, open_db, dump, put, setting
+from modules.group_digest import commands as group_reports
 from modules.group_digest.summary import store
 
 ZONE = ZoneInfo("Asia/Shanghai")
@@ -217,6 +218,21 @@ def configure(db, p):
         put(db, "rules", rules)
 
 
+def group_db(home):
+    archive = open_db(home, "group_digest")
+    archive.execute("CREATE TABLE IF NOT EXISTS outbox(id TEXT PRIMARY KEY, tab TEXT, body TEXT, state TEXT)")
+    return archive
+
+
+def report_dashboard(home, days):
+    from modules.analytics import tracking
+    from modules.analytics.dashboard import export
+    with closing(open_db(home, "analytics")) as analytics, analytics:
+        tracking.initialize(analytics)
+        tracking.expire(analytics, tracking.now())
+        return export(analytics, home, days)
+
+
 def dispatch(a, home, db, groups, p):
     cmd = a.action
     if cmd == "configure":
@@ -245,7 +261,7 @@ def dispatch(a, home, db, groups, p):
     elif cmd == "group":
         with groups:
             return store(groups, p, a.account, setting(db,"groups"), setting(db,"group_family"),
-                         lambda g,d,t: digest(db,g,d,norm(t)), enqueue)
+                         lambda g,d,t: digest(db,g,d,norm(t)), enqueue, group_reports.config(db)["focus"])
     elif cmd == "preview":
         return process(db, p)
     elif cmd == "trends":
@@ -283,12 +299,19 @@ def main():
     parser.add_argument("--data-root",type=Path)
     parser.add_argument("--space-id",type=int)
     parser.add_argument("--days",type=int,choices=(0,7,30,90),default=30)
-    parser.add_argument("action", choices=("mobile-card mobile-serve mobile-dashboard mobile-sync mobile-create mobile-bind mobile-disable mobile-status mobile-cycle mobile-bind-chat cli-check cli-connect cli-status cli-disconnect status configure works trends fans tracking backtest dashboard preview begin-run end-run pause "
+    parser.add_argument("action", choices=("group-report-plan group-report-config group-report-status group-report-cycle group-report-word group-report-send mobile-card mobile-serve mobile-dashboard mobile-sync mobile-create mobile-bind mobile-disable mobile-status mobile-cycle mobile-bind-chat cli-check cli-connect cli-status cli-disconnect status configure works trends fans tracking backtest dashboard preview begin-run end-run pause "
                         "group setup-base private-verified sync-rules flush flush-groups").split())
     parser.add_argument("--collect", action="store_true", help="mobile-cycle 先采集新作品")
     parser.add_argument("--push-card", action="store_true", help="定时采集成功后发送已绑定的私聊卡片，或恢复待推送批次")
     parser.add_argument("--daily", action="store_true", help="按北京时间合并同一天的定时采集推送")
+    parser.add_argument("--date", type=dt.date.fromisoformat)
+    parser.add_argument("--group", action="append", help="按需导出的授权群，可重复")
+    parser.add_argument("--focus", action="append", help="本次归档使用的关注重点，可重复")
     a = parser.parse_args()
+    if (a.group or a.focus) and a.action not in ("group-report-word", "group-report-send"):
+        parser.error("--group 和 --focus 仅用于按需导出或投递群日报")
+    if a.date and a.action not in ("group-report-status","group-report-cycle","group-report-word","group-report-send"):
+        parser.error("--date 仅用于按日期处理群日报")
     if a.daily and not (a.action == "mobile-cycle" and a.collect and a.push_card):
         parser.error("--daily 需要 mobile-cycle --collect --push-card")
     if a.push_card and a.action != "mobile-cycle":
@@ -327,6 +350,18 @@ def main():
             print(dump(result))
             return 0
         schema(db)
+        if a.action.startswith("group-report-"):
+            with db:
+                if a.action == "group-report-config":
+                    result = group_reports.configure(db, home, json.load(sys.stdin))
+                elif a.action == "group-report-plan":
+                    result = group_reports.schedule_plan(home, a.data_root, db, Path(__file__).resolve())
+                else:
+                    with closing(group_db(home)) as archive, archive:
+                        result = group_reports.run(a.action, db, archive, home, a.date,
+                                                   lambda: report_dashboard(home, a.days), a.group, a.focus)
+            print(dump(result))
+            return 0
         if a.action == "works":
             from modules.analytics.works import run
             if not setting(db,"profile"):
@@ -358,8 +393,7 @@ def main():
                 with closing(open_db(home,"benchmark")) as benchmark:
                     init(benchmark)
         p = json.load(sys.stdin) if a.action in ("configure","end-run","group","preview","private-verified") else {}
-        with closing(open_db(home,"group_digest")) as groups, db:
-            groups.execute("CREATE TABLE IF NOT EXISTS outbox(id TEXT PRIMARY KEY, tab TEXT, body TEXT, state TEXT)")
+        with closing(group_db(home)) as groups, db:
             db.execute("BEGIN IMMEDIATE")
             result = dispatch(a,home,db,groups,p)
         print(dump(result))
