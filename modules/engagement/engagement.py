@@ -26,6 +26,8 @@ def archive(db,p):
         raise ValueError("同一平台来源的身份发生变化，待核对")
     old=db.execute('SELECT * FROM interactions WHERE id=?',(key,)).fetchone()
     body=m.dump({k:p[k] for k in ('account','profile','channel','peer_id','target_id','video_id','text','original_text','source_time','nickname','direction','inbound_checked','test') if k in p})
+    if not p.get('test') and not p['target_id'].strip().casefold().startswith('manual:'):
+        once.observation(db, p, register=True)
     if old:
         before=json.loads(old['body'])
         if any(before[k]!=p[k] for k in ('original_text','source_time','peer_id','channel','target_id')):
@@ -61,6 +63,8 @@ def reserve_source(db, key, source, policy):
 
 
 def run(db,action,p):
+    if action in ('prepare', 'claim'):
+        once.check_request(p)
     if action.startswith('review-'):
         return review.command(db,action,p)
     if action=='archive': return archive(db,p)
@@ -99,6 +103,9 @@ def run(db,action,p):
             return {'skip':True,'reason':review.status(db,item) if item['route']=='manual' else '排除来源'}
         approved=item['answer']
         source['text']=approved
+    if action in ('prepare','claim'):
+        source['contact_purpose'] = p['contact_purpose']
+        once.check_request(source)
     if action=='link':
         ticket=p['ticket']; r=db.execute('SELECT target_key,binding FROM single_replies WHERE ticket=?',(ticket,)).fetchone()
         key,bound=once.binding(db,source)

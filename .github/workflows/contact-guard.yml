@@ -1,0 +1,21 @@
+name: Public contact guard
+on:
+  push:
+    branches: [feature/inbound-contact-guard]
+  pull_request:
+    branches: [feature/inbound-contact-guard]
+
+permissions:
+  contents: read
+
+jobs:
+  guard-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify inbound-only reply permits
+        env:
+          PYTHONPATH: tests
+        run: python3 -B -m unittest test_contact_guard test_reply_once test_review_inbox

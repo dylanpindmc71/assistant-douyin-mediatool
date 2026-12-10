@@ -12,7 +12,7 @@ class SingleReply(unittest.TestCase):
         self.db=m.connect(Path(self.tmp.name),'alice')
         m.put(self.db,'profile','sample')
         r.schema(self.db)
-        self.p=dict(account='alice',profile='sample',direction='inbound',inbound_checked=True,peer_id='bob',channel='dm',target_id='msg1',text='你好呀',request_id='request1',user_authorized=True,authorization='user turn reference')
+        self.p=dict(contact_purpose='reply_to_inbound',account='alice',profile='sample',direction='inbound',inbound_checked=True,peer_id='bob',channel='dm',target_id='msg1',text='你好呀',request_id='request1',user_authorized=True,authorization='user turn reference')
     def tearDown(self):
         self.db.close()
         self.tmp.cleanup()
@@ -21,6 +21,8 @@ class SingleReply(unittest.TestCase):
             self.db.execute('BEGIN IMMEDIATE')
             return r.run(self.db,a,p)
     def prepare(self):
+        surface = 'dm_inbox' if self.p['channel'] == 'dm' else 'received_comments'
+        self.run_action('observe', dict(self.p, surface=surface))
         return self.run_action('prepare',self.p)['ticket']
     def claim(self,t,**kw):
         return self.run_action('claim',dict(self.p,ticket=t,identity_checked=True,history_checked=True,identity_receipt='local evidence',**kw))
@@ -50,9 +52,9 @@ class SingleReply(unittest.TestCase):
         t=self.prepare(); self.claim(t); self.record(t)
         self.assertEqual(self.db.execute('SELECT ticket FROM replies').fetchone()[0],'old')
         self.p.update(request_id='request2',retest_of=t)
-        t2=self.prepare()
-        self.assertNotEqual(t,t2)
-        self.assertEqual(self.db.execute('SELECT count(*) FROM single_replies').fetchone()[0],2)
+        with self.assertRaisesRegex(ValueError, '这条来源已回复'):
+            self.prepare()
+        self.assertEqual(self.db.execute('SELECT count(*) FROM single_replies').fetchone()[0],1)
     def test_uncertain_blocks_retest(self):
         t=self.prepare(); self.claim(t); self.record(t,'uncertain')
         self.p.update(request_id='request2',retest_of=t,retest_reason='try again',retest_authorized=True)

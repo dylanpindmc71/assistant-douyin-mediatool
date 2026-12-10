@@ -12,3 +12,5 @@ ENG 表示 `python3 -B modules/engagement/engagement.py --account "$ACCOUNT" --d
 4. 按单条流程用 ONCE record 记账，异常记 uncertain，禁止自动重试。取消或授权过期执行 TOOL pause。最后释放租约。定时检查不能生成新的授权或复用之前的许可。
 
 v1.1 另提供按账号、文案和授权截止时间配置的[留言分流与审核](../../docs/review-inbox.md)。如使用该模式，按独立配置入口核实平台许可、原文留存和私聊范围。
+
+防主动触达分支中，ENG prepare 和 claim 每次均需提供 contact_purpose=reply_to_inbound。巡检从真实收件入口 archive 后自动登记来源。旧记录缺少来源凭据时，回原收件箱核验后重新 archive 或 observe，再申请许可。参见[防误用约束](../../docs/contact-guard.md)。

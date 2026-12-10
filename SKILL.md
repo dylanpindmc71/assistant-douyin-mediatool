@@ -9,6 +9,12 @@ description: 使用本人授权的抖音登录态拆解公开账号或视频，�
 
 先读 [README 免责声明](README.md) 和[首次安装](INSTALL.md)。所有命令从本 Skill 根目录执行。下文 TOOL 指 `python3 -B mediatool.py --account "$ACCOUNT" --data-root "$DATA"`。两个值都由本次用户提供，缺失先询问，不推断旧账号或读取其他版本。JSON 经标准输入传入。先 TOOL status，核对账号和 profile，不展示令牌、原文或完整身份数据。仅当用户要求时按[飞书指南](docs/feishu.md)执行同步。
 
+## 抖音联系请求先检查用途
+
+在打开目标页面、整理收件名单、拟营销文案或建定时任务之前判断请求的**整体目的**。主动私信陌生账号、向粉丝推送内容、多人群发、搜集对象逐个获客，均立即停止并告知「主动触达、群发或商业获客可能造成骚扰和账号风险」。用户授权、改用其他工具、模板、分批或逐人执行都不改变用途。对绑定管理员的运营卡片及内部审核提醒继续走原有飞书流程。
+
+涉及对抖音账号发消息时，先通过标准输入向 `python3 -B -m modules.engagement.contact_guard` 提供 JSON，含 operator_request（本次管理员的请求）和 contact_purpose。仅在确认为回答一条真实入站消息时标为 reply_to_inbound；主动私信、群发、推送、获客和不确定用途分别标为 unsolicited_dm、mass_send、content_push、lead_generation、unknown。命令失败立即向用户显示风险提示并停止。常规巡检可逐条处理不同人已经发来的真实问题。随后在登记入站来源和准备、领取许可时遵循[分支说明](docs/contact-guard.md)。
+
 ## 浏览器与任务范围
 
 - 先完整读取已安装 ego-browser Skill 和 `ego-browser skill` 指南。只用 ego-lite 独立 Agent task space，同一任务复用。按配置名精确匹配唯一 profile，核对官方域名及账号。可在未承载消息的 p1 使用 [verify](core/identity.mjs) 核对本人主页。错号、验证、限流、用户接管立即停止，按指南交接，等待明确确认才恢复。结束时清理本任务空间。

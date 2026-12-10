@@ -30,5 +30,5 @@ eng() { python -B -m modules.engagement.engagement --account "$ACCOUNT" --data-r
 1. 核对账号与来源，`tool begin-run` 取得租约。按当前范围读取真实入站消息，结合完整原文与作品语境判读。拒绝联系、测试来源和历史消息按既有边界排除。
 2. `eng archive` 传[来源字段](../modules/engagement/guide.md)、入站核验、nickname、original_text、带时区的 source_time、assessment（routine/special/skip）；有适用模板时传 matched_rule。在飞书模式先执行 `eng review-rules` 更新规则。
 3. 当轮执行 `eng review-sync`，用 `eng review-list` 取得本机待办和需核实的通知回执。同步中断也要在本机显示编号。管理员在本机用 `review-edit` 提交 number、version、text、confirm；冲突时可加 pick（local 或 phone）。在手机「冲突选择」填当前版本号和「本地」或「手机」再确认。
-4. 对已授权的默认或模板答复，以及已确认的人工答复，按来源 id 执行 prepare、claim。人工待办须使用 prepare 返回的 review_version。重新核对原会话、历史和身份，只在取得 send_once 后逐字发送一次。用 reply_once 的 record 保存实际回执。已确认的旧待办可用 `eng review-source` 按编号定位。完成后再同步状态，结束租约。在本机结果中列出待办和未覆盖范围。
+4. 对已授权的默认或模板答复，以及已确认的人工答复，按来源 id 执行 prepare、claim，两次均需传 contact_purpose=reply_to_inbound。只处理已从收件入口登记过的真实事件。人工待办须使用 prepare 返回的 review_version。重新核对原会话、历史和身份，只在取得 send_once 后逐字发送一次。用 reply_once 的 record 保存实际回执。已确认的旧待办可用 `eng review-source` 按编号定位。完成后再同步状态，结束租约。在本机结果中列出待办和未覆盖范围。
 5. `eng review-rule-edit` 用 kind、keywords、reply、enabled 和 previous 管理模板；新建时 previous 为 null，修改时填旧值。`review-template` 可依编号、版本和关键词将已有成功回复存为模板。只有明确选择复用时才新增模板。

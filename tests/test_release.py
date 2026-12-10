@@ -115,6 +115,8 @@ class Release(unittest.TestCase):
         self.addCleanup(db.close)
         engagement.schema(db)
         def call(a,p):
+            if a in ('prepare','claim'):
+                p = dict(p, contact_purpose='reply_to_inbound')
             with db:
                 return engagement.run(db,a,p)
         src=dict(account=self.account,profile='fixture_profile',peer_id='fixture_peer',channel='comment',

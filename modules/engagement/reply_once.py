@@ -9,10 +9,13 @@ import sys
 import time
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from mediatool import connect, digest, dump, setting
+from modules.engagement.contact_guard import RISK, check_request
 
 
 def schema(db):
     db.executescript('''
+    CREATE TABLE IF NOT EXISTS inbound_observations(
+      source_key TEXT PRIMARY KEY, target_binding TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS single_replies(
       ticket TEXT PRIMARY KEY, request_key TEXT UNIQUE NOT NULL,
       target_key TEXT NOT NULL, binding TEXT NOT NULL, peer TEXT NOT NULL,
@@ -30,10 +33,10 @@ def required(p, keys):
             raise ValueError('缺少字段: ' + k)
 
 
-def binding(db, p):
+def inbound_target(db, p):
     if p.get('direction') != 'inbound' or p.get('inbound_checked') is not True:
-        raise ValueError('仅允许回复已核对的来信或收到的评论')
-    required(p, ('account','profile','peer_id','channel','target_id','text'))
+        raise ValueError(RISK)
+    required(p, ('account','profile','peer_id','channel','target_id'))
     if p['account'] != setting(db, 'account') or p['profile'] != setting(db, 'profile'):
         raise ValueError('账号或浏览器配置不匹配')
     if p['channel'] not in ('dm','comment'):
@@ -41,7 +44,27 @@ def binding(db, p):
     if p['channel'] == 'comment':
         required(p, ('video_id',))
     target = digest(db, 'single-target', p['channel'], p['peer_id'], p.get('video_id',''), p['target_id'])
+    return target
+
+
+def binding(db, p):
+    required(p, ('text',))
+    target = inbound_target(db, p)
     return target, digest(db, target, p['text'], p['profile'])
+
+
+def observation(db, p, *, register=False):
+    target = inbound_target(db, p)
+    if p.get('test') or p['target_id'].strip().casefold().startswith('manual:'):
+        raise ValueError(RISK)
+    key = digest(db, 'inbox-platform-id', p['channel'], p['target_id'].strip())
+    identity = digest(db, 'inbox-observation', target, p['profile'])
+    if register:
+        db.execute('INSERT OR IGNORE INTO inbound_observations VALUES(?,?)', (key, identity))
+    row = db.execute('SELECT target_binding FROM inbound_observations WHERE source_key=?', (key,)).fetchone()
+    if row is None or row[0] != identity:
+        raise ValueError(RISK + " 请先从收件箱或收到的评论登记同一条平台来源。")
+
 
 
 def event(db, ticket, state, evidence='', receipt=''):
@@ -50,6 +73,15 @@ def event(db, ticket, state, evidence='', receipt=''):
 
 
 def run(db, action, p, automatic=False):
+    if action == 'observe':
+        surfaces = {'dm': 'dm_inbox', 'comment': 'received_comments'}
+        if p.get('channel') not in surfaces or p.get('surface') != surfaces[p['channel']]:
+            raise ValueError(RISK)
+        observation(db, p, register=True)
+        return {'observed': True}
+    if action in ('prepare', 'claim'):
+        check_request(p)
+        observation(db, p)
     if action == 'history':
         return {'single': [dict(r) for r in db.execute('SELECT ticket,channel,state,created,parent FROM single_replies ORDER BY created DESC LIMIT 50')], 'legacy': [dict(r) for r in db.execute('SELECT ticket,rule,status FROM replies LIMIT 50')]}
     if action == 'prepare':
@@ -68,6 +100,8 @@ def run(db, action, p, automatic=False):
         prior = db.execute('SELECT * FROM single_replies WHERE target_key=? ORDER BY created DESC,rowid DESC LIMIT 1',(target,)).fetchone()
         peer = digest(db,'person',p['peer_id'])
         legacy = db.execute('SELECT ticket FROM replies WHERE peer=? LIMIT 1',(peer,)).fetchone() if p['channel']=='dm' else None
+        if prior and prior['state'] in ('visible','delivered'):
+            raise ValueError(RISK + " 这条来源已回复；请等待对方的新消息。")
         parent = prior['ticket'] if prior else (legacy['ticket'] if legacy else None)
         if automatic and parent:
             raise ValueError('已回复或存在历史许可，禁止重复')
@@ -131,7 +165,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--account',required=True)
     ap.add_argument('--data-root',type=Path,required=True)
-    ap.add_argument('action',choices=['prepare','claim','record','cancel','history'])
+    ap.add_argument('action',choices=['observe','prepare','claim','record','cancel','history'])
     a=ap.parse_args()
     db=connect(a.data_root,a.account)
     schema(db)

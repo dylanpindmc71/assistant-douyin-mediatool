@@ -28,6 +28,8 @@ class ReviewFlow(unittest.TestCase):
         self.db.commit()
 
     def run_cmd(self, action, p):
+        if action in ('prepare','claim'):
+            p = dict(p, contact_purpose='reply_to_inbound')
         with self.db:
             return eng.run(self.db, action, p)
 
